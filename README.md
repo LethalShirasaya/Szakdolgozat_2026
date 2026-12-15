@@ -56,3 +56,22 @@ Kvantitatív Python-keretrendszer és webalkalmazás BRC derivatívák árazás�
 - **Opciós láncok és put skew (ThetaData Python API, ajánlott):** Aktív `thetadata` Python API kapcsolat mellett a rendszer le tudja kérni az opciós láncokat; ennek hiányában automatikusan a VRP-vel korrigált, illetve realizált volatilitási közelítést használja.
 - **Új hírek osztályozása lokális FinGPT-vel (nem szükséges):** Új hírek letöltéséhez és pontozásához telepítsd a `llama-cpp-python` csomagot (lásd `requirements.txt`), add meg benne a Hugging Face *Read* tokenedet (`HF_TOKEN`), majd futtasd a `scripts/build_fingpt_sentiment.py` szkriptet.
 
+Az opcionális komponensek használatához hozz létre egy .env fájlt a projektmappa gyökerében, és add hozzá az alábbiakat:
+- THETADATA_API_KEY="[ThetaData API kulcs Options Standard hozzáféréssel]"
+- FINGPT_GGUF_REPO="second-state/FinGPT-MT-Llama-3-8B-LoRA-GGUF"
+- FINGPT_GGUF_FILE="FinGPT-MT-Llama-3-8B-LoRA-Q4_K_M.gguf"
+- HF_TOKEN="[Hugging Face token olvasási jogosultsággal]"
+
+
+## Adatforrások
+
+1. Yahoo Finance(yfinance): részvényárfolyamok, osztalékok és kamatráta
+2. ThetaData API: opciós implikált volatilitás (LEAPS / put skew)
+3. Pénzügyi hírek - Hugging Face:
+   - Brianferrell787/financial-news-multisource
+   - m-ric/financial-news-2024
+   - defeatbeta/yahoo-finance-data
+4. Szentimentmodell:
+   - 4-bites FinGPT modell: https://huggingface.co/second-state/FinGPT-MT-Llama-3-8B-LoRA-GGUF/blob/main/FinGPT-MT-Llama-3-8B-LoRA-Q4_K_M.gguf
+   - llama-cpp_python: https://github.com/abetlen/llama-cpp-python
+
