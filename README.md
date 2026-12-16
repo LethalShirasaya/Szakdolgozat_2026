@@ -46,7 +46,7 @@ Kvantitatív Python-keretrendszer és webalkalmazás BRC derivatívák árazás�
 
 3. python -m venv .venv
 4. .venv\Scripts\Activate.ps1 (Windows)
-5. source .venv/bin/activate (Linux)
+   - source .venv/bin/activate (Linux)
 
 6. pip install -r requirements.txt
 7. streamlit run app.py
