@@ -765,8 +765,12 @@ def inject_global_ui_css() -> None:
         padding-top: 0.48rem !important;
         padding-bottom: 0.48rem !important;
     }}
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"]:has(hr) {{
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }}
     section[data-testid="stSidebar"] hr {{
-        margin: 0.65rem 0 !important;
+        margin: 0.25rem 0 !important;
     }}
     section[data-testid="stSidebar"] div[data-testid="stAlert"] {{
         padding: 0 !important;
