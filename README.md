@@ -42,13 +42,14 @@ Kvantitatív Python-keretrendszer és webalkalmazás BRC derivatívák árazás�
 ## Futtatás
 
 1. git clone https://github.com/LethalShirasaya/Szakdolgozat_2026
+2. cd Szakdolgozat_2026
 
-2. python -m venv .venv
-3. .venv\Scripts\Activate.ps1 (Windows)
-4. source .venv/bin/activate (Linux)
+3. python -m venv .venv
+4. .venv\Scripts\Activate.ps1 (Windows)
+5. source .venv/bin/activate (Linux)
 
-5. pip install -r requirements.txt
-6. streamlit run app.py
+6. pip install -r requirements.txt
+7. streamlit run app.py
 
 
 ## Opcionális komponensek
