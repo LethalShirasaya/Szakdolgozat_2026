@@ -6,7 +6,7 @@ Description: Interactive Streamlit web application for BRC structuring,
              portfolio-level risk management.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 import logging
 from pathlib import Path
@@ -1743,7 +1743,7 @@ def get_cached_contract_lifecycle(
 ) -> LifecycleEvaluationResult:
     """Computes and caches the daily lifecycle path for a BRC contract."""
     lifecycle_cache = st.session_state.setdefault("portfolio_lifecycle_cache", {})
-    cache_key = f"{contract.isin}_v2"
+    cache_key = f"{contract.isin}_v3"
     if cache_key in lifecycle_cache:
         return lifecycle_cache[cache_key]
 
@@ -3316,12 +3316,19 @@ def render_lifecycle_workspace(
         "#### Spot × implikált volatilitás stresszmátrix "
         "(másodpiaci ár % | nettó delta)"
     )
-    inspected_lifecycle = analyzer.evaluate_contract_lifecycle(
-        contract=selected_brc,
-        assets_data=assets_data,
-        valuation_end_date=inspected_date,
+    inspected_lifecycle = replace(
+        lifecycle_res,
+        current_date=inspected_date,
+        worst_of_ticker=str(inspected_row["worst_of_ticker"]),
+        worst_of_perf_pct=float(inspected_row["worst_of_perf_pct"]),
+        is_knocked_in=bool(inspected_row["is_knocked_in"]),
+        current_bond_floor_pct=float(inspected_row["bond_floor_pct"]),
     )
-    stress_df = analyzer.build_spot_vol_stress_matrix(inspected_lifecycle)
+    stress_df = analyzer.build_spot_vol_stress_matrix(
+        inspected_lifecycle,
+        base_volatility=float(inspected_row["effective_vol"]),
+        base_risk_free_rate=float(inspected_row["risk_free_rate"]),
+    )
     st.dataframe(stress_df, use_container_width=True, hide_index=True)
 
 
