@@ -574,6 +574,7 @@ class BrcLifecycleAnalyzer:
             paid_coupons_pct = sum(
                 amt for dt, amt in coupon_schedule if dt <= curr_dt
             )
+            eff_vol = vols[worst_ticker] + basket_vol_bonus
 
             if called_early_so_far:
                 bond_floor_pct = PAR_PERCENT
@@ -586,12 +587,14 @@ class BrcLifecycleAnalyzer:
                 zcb_pv_pct = PAR_PERCENT * exp(-rf_today * tau)
                 rem_coupons_pv_pct = sum(
                     amt_pct
-                    * exp(-rf_today * (max(0, (pay_dt - curr_dt).days) / CALENDAR_DAYS_PER_YEAR))
+                    * exp(
+                        -rf_today
+                        * (max(0, (pay_dt - curr_dt).days) / CALENDAR_DAYS_PER_YEAR)
+                    )
                     for pay_dt, amt_pct in coupon_schedule
                     if pay_dt > curr_dt
                 )
                 bond_floor_pct = zcb_pv_pct + rem_coupons_pv_pct
-                eff_vol = vols[worst_ticker] + basket_vol_bonus
 
                 dip_val_norm = self.compute_down_and_in_put_pct(
                     spot_norm=worst_perf,
@@ -650,6 +653,8 @@ class BrcLifecycleAnalyzer:
                 "dip_vega": dip_greeks.vega,
                 "dip_theta": dip_greeks.theta,
                 "dip_vanna": dip_greeks.vanna,
+                "effective_vol": round(float(eff_vol), 6),
+                "risk_free_rate": round(float(rf_today), 6),
             }
             for tkr, p_val in perfs.items():
                 row_dict[f"perf_{tkr}_pct"] = round(p_val * PERCENT_MULTIPLIER, 2)
@@ -683,10 +688,12 @@ class BrcLifecycleAnalyzer:
         )
 
     def build_spot_vol_stress_matrix(
-        self,
-        result: LifecycleEvaluationResult,
-        spot_shocks_pct: Sequence[float] = DEFAULT_SPOT_SHOCKS_PCT,
-        vol_shocks_pct: Sequence[float] = DEFAULT_VOL_SHOCKS_PCT,
+            self,
+            result: LifecycleEvaluationResult,
+            spot_shocks_pct: Sequence[float] = DEFAULT_SPOT_SHOCKS_PCT,
+            vol_shocks_pct: Sequence[float] = DEFAULT_VOL_SHOCKS_PCT,
+            base_volatility: Optional[float] = None,
+            base_risk_free_rate: Optional[float] = None,
     ) -> pd.DataFrame:
         """
         Builds a 2D scenario table of BRC prices and Deltas across spot and IV shocks.
@@ -712,8 +719,19 @@ class BrcLifecycleAnalyzer:
             ),
             contract.underlyings[0],
         )
-        base_vol = worst_u.annualized_volatility + (
-            max(0, len(contract.underlyings) - 1) * WORST_OF_LIFECYCLE_VOL_BONUS
+
+        if base_volatility is not None:
+            base_vol = float(base_volatility)
+        else:
+            base_vol = worst_u.annualized_volatility + (
+                    max(0, len(contract.underlyings) - 1)
+                    * WORST_OF_LIFECYCLE_VOL_BONUS
+            )
+
+        active_rf_rate = (
+            float(base_risk_free_rate)
+            if base_risk_free_rate is not None
+            else contract.risk_free_rate
         )
 
         matrix_rows: List[Dict[str, object]] = []
@@ -735,31 +753,31 @@ class BrcLifecycleAnalyzer:
                     base_vol + (v_shock / PERCENT_MULTIPLIER),
                 )
                 dip_pct = (
-                    self.compute_down_and_in_put_pct(
-                        spot_norm=shocked_spot,
-                        strike_norm=UNIT_STRIKE_NORM,
-                        barrier_norm=barrier_norm,
-                        time_to_maturity=tau,
-                        risk_free_rate=contract.risk_free_rate,
-                        dividend_yield=worst_u.dividend_yield,
-                        volatility=shocked_vol,
-                        already_knocked_in=result.is_knocked_in,
-                    )
-                    * PERCENT_MULTIPLIER
+                        self.compute_down_and_in_put_pct(
+                            spot_norm=shocked_spot,
+                            strike_norm=UNIT_STRIKE_NORM,
+                            barrier_norm=barrier_norm,
+                            time_to_maturity=tau,
+                            risk_free_rate=active_rf_rate,
+                            dividend_yield=worst_u.dividend_yield,
+                            volatility=shocked_vol,
+                            already_knocked_in=result.is_knocked_in,
+                        )
+                        * PERCENT_MULTIPLIER
                 )
                 mtm_pct = max(ZERO_FLOAT, result.current_bond_floor_pct - dip_pct)
-                brc_g, _ = self.calculate_finite_difference_greeks(
+                _, issuer_g = self.calculate_finite_difference_greeks(
                     spot_norm=shocked_spot,
                     strike_norm=UNIT_STRIKE_NORM,
                     barrier_norm=barrier_norm,
                     time_to_maturity=tau,
-                    risk_free_rate=contract.risk_free_rate,
+                    risk_free_rate=active_rf_rate,
                     dividend_yield=worst_u.dividend_yield,
                     volatility=shocked_vol,
                     already_knocked_in=result.is_knocked_in,
                 )
                 col_label = f"IV {v_shock:+.0f}% (MtM | Δ)"
-                row_data[col_label] = f"{mtm_pct:.2f}% | Δ {brc_g.delta:+.2f}"
+                row_data[col_label] = f"{mtm_pct:.2f}% | Δ {issuer_g.delta:+.2f}"
 
             matrix_rows.append(row_data)
 
