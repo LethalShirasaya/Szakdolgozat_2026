@@ -108,7 +108,7 @@ STRATEGY_UNHEDGED = "1. Fedezetlen (unhedged)"
 STRATEGY_BS = "2. Klasszikus Black–Scholes delta"
 STRATEGY_FINGPT_CONS = "3. FinGPT konzervatív (α=0,20, β=0,48)"
 STRATEGY_FINGPT_BAL = "4. FinGPT kiegyensúlyozott (α=0,35, β=0,70)"
-STRATEGY_FINGPT_RICH = "5. FinGPT gazdag kiegyensúlyozott (α=0,35, β=0,70)"
+STRATEGY_FINGPT_RICH = "5. FinGPT bővített, kiegyensúlyozott (α=0,35, β=0,70)"
 STRATEGY_FINGPT_AGG = "6. FinGPT agresszív (α=0,58, β=0,88)"
 STRATEGY_STATIC_BAND = "Statikus WW sáv (szentiment nélkül)"
 STRATEGY_PURE_FINGPT = "Tiszta FinGPT (sáv nélkül)"
@@ -127,7 +127,7 @@ SHORT_STRATEGY_LABELS: Dict[str, str] = {
     STRATEGY_BS: "Black–Scholes Δ",
     STRATEGY_FINGPT_CONS: "FinGPT konzervatív",
     STRATEGY_FINGPT_BAL: "FinGPT kiegyensúlyozott",
-    STRATEGY_FINGPT_RICH: "FinGPT gazdag (kiegy.)",
+    STRATEGY_FINGPT_RICH: "FinGPT bővített (kiegy.)",
     STRATEGY_FINGPT_AGG: "FinGPT agresszív",
 }
 
@@ -1476,7 +1476,7 @@ class AttributionAnalyzer:
                     "FinGPT kiegy. ($)": round(
                         float(row["bal_mean"]), BASKET_BREAKDOWN_DECIMALS
                     ),
-                    "FinGPT gazdag ($)": round(
+                    "FinGPT bővített ($)": round(
                         float(row["rich_mean"]), BASKET_BREAKDOWN_DECIMALS
                     ),
                     "Δ Kiegy. vs. BS ($)": round(
@@ -2316,7 +2316,7 @@ class ThesisFigureExporter:
                 ),
                 (
                     STRATEGY_FINGPT_RICH,
-                    "FinGPT gazdag (kiegy.)",
+                    "FinGPT bővített (kiegy.)",
                     self._pal[STRATEGY_FINGPT_RICH],
                     "-.",
                     2.0,
@@ -2461,7 +2461,7 @@ def main() -> None:
     cfg = load_app_parity_config()
     provider = HistoricalMarketDataProvider()
     catalog = UniverseCatalogService(provider=provider)
-    theta_service = ThetaDataOptionService(prefer_live_api=False)
+    theta_service = ThetaDataOptionService(prefer_live_api=True)
 
     specs = build_diversified_contract_specs()
     runner = PortfolioExperimentRunner(
