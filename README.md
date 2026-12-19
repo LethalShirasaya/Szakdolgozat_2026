@@ -31,12 +31,12 @@ Kvantitatív Python-keretrendszer és webalkalmazás BRC derivatívák árazás�
 
 | Stratégia | Átlag nettó PnL ($) | Medián nettó PnL ($) | Átlag TC ($) | Átlag max DD ($) | 95% CVaR ($) | Nyerés BS ellen (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Fedezetlen | −122,51 | −119,51 | 0,00 | -238,19 | −347,91 | 15,0% |
-| Black–Scholes Δ | −33,39 | −16,55 | 7,27 | -47,54 | −166,15 | — |
-| FinGPT konzervatív | −27,55 | −14,09 | 3,54 | -45,90 | −165,62 | 75,0% |
-| FinGPT kiegyensúlyozott | −29,38 | −14,59 | 4,17 | -44,90 | −158,11 | 75,0% |
-| FinGPT gazdag (kiegy.) | −29,49 | −13,95 | 4,26 | -44,85 | −158,59 | 80,0% |
-| FinGPT agresszív | −30,54 | −15,21 | 5,13 | -45,05 | −158,25 | 75,0% |
+| Fedezetlen | −101,86 | −113,62 | 0,00 | −232,02 | −251,15 | 15,0% |
+| Black–Scholes Δ | −10,85 | −7,06 | 8,06 | −32,94 | −116,39 | — |
+| FinGPT konzervatív | −4,50 | −3,80 | 4,08 | −30,10 | −111,89 | 73,3% |
+| FinGPT kiegyensúlyozott | −6,69 | −3,06 | 4,79 | −29,81 | −111,72 | 68,3% |
+| FinGPT bővített (kiegy.) | −6,83 | −5,22 | 4,90 | −29,76 | −112,05 | 75,0% |
+| FinGPT agresszív | −8,06 | −5,07 | 5,85 | −30,44 | −112,72 | 71,7% |
 
 
 ## Futtatás
